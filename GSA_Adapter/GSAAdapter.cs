@@ -30,6 +30,7 @@ using Interop.gsa_8_7;
 using BH.oM.Adapters.GSA;
 using System.ComponentModel;
 using System;
+using System.Diagnostics;
 using BH.Engine.Adapter;
 using BH.oM.Adapter;
 using BH.oM.Structure.Elements;
@@ -43,6 +44,8 @@ using BH.oM.Base.Attributes;
 using BH.Engine.Structure;
 using BH.oM.Adapters.GSA.SpacerProperties;
 using BH.oM.Adapters.GSA.Elements;
+using System.IO;
+using static System.Collections.Specialized.BitVector32;
 
 namespace BH.Adapter.GSA
 {
@@ -106,6 +109,8 @@ namespace BH.Adapter.GSA
 
             if (active)
             {
+                Stopwatch timer = Stopwatch.StartNew();
+                timer.Start();
                 m_gsaCom = new ComAuto();
 
                 short result;
@@ -120,6 +125,11 @@ namespace BH.Adapter.GSA
 #if GSA_10
                 m_gsaCom.DisplayGsaWindow(true);
 #endif
+                timer.Stop();
+                using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+                {
+                    writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Adapter start | {timer.ElapsedMilliseconds}ms ");
+                }
             }
         }
 

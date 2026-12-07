@@ -39,7 +39,11 @@ using BH.oM.Adapters.GSA;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using System.Diagnostics;
 using BH.Engine.Adapters.GSA;
+using System.Threading;
+using System.Timers;
+using System.IO;
 
 namespace BH.Adapter.GSA
 {
@@ -60,9 +64,31 @@ namespace BH.Adapter.GSA
 
         public IEnumerable<IResult> ReadResults(IStructuralResultRequest request, ActionConfig actionConfig)
         {
+            Stopwatch timer = new Stopwatch();
+
             List<int> objectIds = CheckAndGetIds(request);
+
+            using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+            {
+                writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Check and get Ids | {timer.ElapsedMilliseconds}ms ");
+            }
+
+            timer.Reset();
             List<string> loadCases = CheckAndGetAnalysisCases(request);
+
+            using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+            {
+                writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Check and get analysis cases | {timer.ElapsedMilliseconds}ms ");
+            }
+
+            timer.Reset();
             CheckModes(request);
+
+            using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+            {
+                writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Check modes | {timer.ElapsedMilliseconds}ms ");
+            }
+            timer.Stop();
 
             ResHeader header;
             ForceConverter converter;
@@ -81,9 +107,17 @@ namespace BH.Adapter.GSA
             int midPoints = divisions == 1 ? divisions : divisions - 2;
             foreach (string loadCase in loadCases)
             {
+                timer.Reset();
                 //Try get mode
                 int mode = TryExtractMode(loadCase);
                 double timeStep = 0;
+
+                using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+                {
+                    writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Try extract mode {loadCase} | {timer.ElapsedMilliseconds}ms ");
+                }
+
+                timer.Reset();
 
                 if (InitializeLoadextraction(header, loadCase, midPoints, axis, flags))
                 {
@@ -105,6 +139,11 @@ namespace BH.Adapter.GSA
                         {
                             Engine.Base.Compute.RecordError("Unable to extract results for object with id " + id + ", for loadcase: " + loadCase);
                         }
+                    }
+
+                    using (StreamWriter writer = new StreamWriter(@"C:\Temp\Logger.md", append: true))
+                    {
+                        writer.WriteLine($"| {DateTime.Now:yyyy-MM-dd HH:mm:ss} | Extract results {loadCase} | {timer.ElapsedMilliseconds}ms ");
                     }
                 }
             }
